@@ -1,0 +1,32 @@
+{
+  "name": "stadia-controller",
+  "version": "1.0.0",
+  "description": "Live Bluetooth Stadia controller inspector: connection status, device details, buttons, combos and raw HID reports.",
+  "scripts": {
+    "build": "esbuild src/client/main.ts --bundle --format=esm --target=es2022 --sourcemap --outfile=public/app.js",
+    "start": "npm run build && node src/server/main.ts",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "type": "module",
+  "dependencies": {
+    "dbus-next": "^0.10.2",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/imcmurray/stadiaController.git"
+  }
+}

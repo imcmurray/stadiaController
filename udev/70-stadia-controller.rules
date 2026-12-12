@@ -1,0 +1,5 @@
+# 🎮 Let the logged-in user read raw HID reports from a Stadia controller.
+# USB: the hid device's kernel name carries the ids, e.g. 0003:18D1:9400.0009.
+KERNEL=="hidraw*", KERNELS=="*:18D1:9400.*", TAG+="uaccess"
+# Bluetooth LE: BlueZ registers the hid device as 0005:0000:0000.N, so match its HID_NAME (e.g. StadiaABCD-1234).
+KERNEL=="hidraw*", IMPORT{parent}="HID_NAME", ENV{HID_NAME}=="Stadia*", TAG+="uaccess"
