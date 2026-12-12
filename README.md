@@ -2,6 +2,8 @@
 
 A local web app for Linux that shows everything a Bluetooth-connected Google Stadia controller reports: connection status, device details, live button presses and combos, stick accuracy, button timing, battery history, rumble, and the raw HID reports underneath.
 
+![Stadia Controller Inspector showing the live controller diagram with held buttons, current and last combos, stick and trigger values, and Bluetooth device details](docs/screenshot.png)
+
 ## ✨ Features
 
 - **Live input**: a diagram of the controller that lights up as you press, with moving sticks and filling triggers
