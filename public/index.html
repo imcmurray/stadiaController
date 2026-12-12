@@ -25,243 +25,272 @@
 
   <main class="layout">
     <div class="column">
-    <section class="card controller-card" aria-labelledby="controller-heading">
+    <section class="card controller-card" data-panel="controller" aria-labelledby="controller-heading">
       <div class="card-heading">
-        <h2 id="controller-heading">Live input</h2>
+        <h2 id="controller-heading"><button type="button" class="panel-toggle" aria-expanded="true" aria-controls="panel-body-controller"><span class="chevron" aria-hidden="true">▾</span>Live input</button></h2>
         <span id="controller-name" class="muted">No controller</span>
       </div>
+      <div class="panel-body" id="panel-body-controller">
+        <div class="diagram-wrap">
+          <div id="empty-state" class="empty-state">
+            <h3>Waiting for a Stadia controller</h3>
+            <ol>
+              <li>Hold <kbd>Stadia</kbd> + <kbd>Y</kbd> until the light flashes orange.</li>
+              <li>Run <code>bluetoothctl</code>, then <code>scan on</code>.</li>
+              <li>When <code>Stadia…</code> appears: <code>pair &lt;MAC&gt;</code>, <code>trust &lt;MAC&gt;</code>, <code>connect &lt;MAC&gt;</code>.</li>
+            </ol>
+            <p class="muted">This page updates on its own once the controller connects. Meanwhile, the on-screen controller below works without one.</p>
+          </div>
 
-      <div class="diagram-wrap">
-        <div id="empty-state" class="empty-state">
-          <h3>Waiting for a Stadia controller</h3>
-          <ol>
-            <li>Hold <kbd>Stadia</kbd> + <kbd>Y</kbd> until the light flashes orange.</li>
-            <li>Run <code>bluetoothctl</code>, then <code>scan on</code>.</li>
-            <li>When <code>Stadia…</code> appears: <code>pair &lt;MAC&gt;</code>, <code>trust &lt;MAC&gt;</code>, <code>connect &lt;MAC&gt;</code>.</li>
-          </ol>
-          <p class="muted">This page updates on its own once the controller connects. Meanwhile, the on-screen controller below works without one.</p>
+          <svg id="diagram" viewBox="0 0 640 400" role="img" aria-label="Stadia controller with pressed buttons highlighted">
+            <g class="shoulders">
+              <rect class="control trigger" data-button="l2" x="132" y="18" width="120" height="40" rx="14" />
+              <rect class="trigger-fill" data-trigger-fill="l2" x="132" y="18" width="0" height="40" rx="14" />
+              <text class="control-label" x="192" y="44">L2</text>
+              <rect class="control" data-button="l1" x="118" y="66" width="146" height="24" rx="12" />
+              <text class="control-label small" x="191" y="83">L1</text>
+
+              <rect class="control trigger" data-button="r2" x="388" y="18" width="120" height="40" rx="14" />
+              <rect class="trigger-fill" data-trigger-fill="r2" x="388" y="18" width="0" height="40" rx="14" />
+              <text class="control-label" x="448" y="44">R2</text>
+              <rect class="control" data-button="r1" x="376" y="66" width="146" height="24" rx="12" />
+              <text class="control-label small" x="449" y="83">R1</text>
+            </g>
+
+            <path class="body" d="M150 100 C220 86 420 86 490 100 C566 116 604 176 614 258 C622 330 596 384 548 380 C506 376 484 330 452 292 L188 292 C156 330 134 376 92 380 C44 384 18 330 26 258 C36 176 74 116 150 100 Z" />
+
+            <g class="dpad">
+              <rect class="control" data-button="dpad-up" x="141" y="115" width="26" height="28" rx="5" />
+              <rect class="control" data-button="dpad-down" x="141" y="169" width="26" height="28" rx="5" />
+              <rect class="control" data-button="dpad-left" x="113" y="143" width="28" height="26" rx="5" />
+              <rect class="control" data-button="dpad-right" x="167" y="143" width="28" height="26" rx="5" />
+              <rect class="dpad-center" x="141" y="143" width="26" height="26" />
+            </g>
+
+            <g class="center-buttons">
+              <rect class="control" data-button="options" x="236" y="118" width="32" height="16" rx="8" />
+              <text class="control-label glyph" x="252" y="130">⋯</text>
+              <text class="control-label tiny" x="252" y="110">OPTIONS</text>
+              <rect class="control" data-button="menu" x="370" y="118" width="32" height="16" rx="8" />
+              <text class="control-label glyph" x="386" y="130">≡</text>
+              <text class="control-label tiny" x="386" y="110">MENU</text>
+              <circle class="control" data-button="assistant" cx="274" cy="154" r="10" />
+              <text class="control-label tiny" x="248" y="157">ASSIST</text>
+              <circle class="control" data-button="capture" cx="364" cy="154" r="10" />
+              <text class="control-label tiny" x="394" y="157">CAPTURE</text>
+              <circle class="control" data-button="stadia" cx="319" cy="214" r="17" />
+              <text class="control-label tiny" x="319" y="246">STADIA</text>
+            </g>
+
+            <g class="face" transform="translate(-4 7)">
+              <circle class="control face-button" data-button="y" cx="486" cy="117" r="17" />
+              <text class="control-label" x="486" y="122">Y</text>
+              <circle class="control face-button" data-button="x" cx="449" cy="154" r="17" />
+              <text class="control-label" x="449" y="159">X</text>
+              <circle class="control face-button" data-button="b" cx="523" cy="154" r="17" />
+              <text class="control-label" x="523" y="159">B</text>
+              <circle class="control face-button" data-button="a" cx="486" cy="191" r="17" />
+              <text class="control-label" x="486" y="196">A</text>
+            </g>
+
+            <g data-stick="left">
+              <circle class="stick-well" cx="226" cy="200" r="36" />
+              <circle class="control knob" data-button="l3" data-knob="left" cx="226" cy="200" r="24" />
+              <text class="control-label small" x="226" y="205">L3</text>
+            </g>
+
+            <g data-stick="right">
+              <circle class="stick-well" cx="412" cy="200" r="36" />
+              <circle class="control knob" data-button="r3" data-knob="right" cx="412" cy="200" r="24" />
+              <text class="control-label small" x="412" y="205">R3</text>
+            </g>
+          </svg>
+
+
         </div>
 
-        <svg id="diagram" viewBox="0 0 640 400" role="img" aria-label="Stadia controller with pressed buttons highlighted">
-          <g class="shoulders">
-            <rect class="control trigger" data-button="l2" x="132" y="18" width="120" height="40" rx="14" />
-            <rect class="trigger-fill" data-trigger-fill="l2" x="132" y="18" width="0" height="40" rx="14" />
-            <text class="control-label" x="192" y="44">L2</text>
-            <rect class="control" data-button="l1" x="118" y="66" width="146" height="24" rx="12" />
-            <text class="control-label small" x="191" y="83">L1</text>
-
-            <rect class="control trigger" data-button="r2" x="388" y="18" width="120" height="40" rx="14" />
-            <rect class="trigger-fill" data-trigger-fill="r2" x="388" y="18" width="0" height="40" rx="14" />
-            <text class="control-label" x="448" y="44">R2</text>
-            <rect class="control" data-button="r1" x="376" y="66" width="146" height="24" rx="12" />
-            <text class="control-label small" x="449" y="83">R1</text>
-          </g>
-
-          <path class="body" d="M150 100 C220 86 420 86 490 100 C566 116 604 176 614 258 C622 330 596 384 548 380 C506 376 484 330 452 292 L188 292 C156 330 134 376 92 380 C44 384 18 330 26 258 C36 176 74 116 150 100 Z" />
-
-          <g class="dpad">
-            <rect class="control" data-button="dpad-up" x="141" y="115" width="26" height="28" rx="5" />
-            <rect class="control" data-button="dpad-down" x="141" y="169" width="26" height="28" rx="5" />
-            <rect class="control" data-button="dpad-left" x="113" y="143" width="28" height="26" rx="5" />
-            <rect class="control" data-button="dpad-right" x="167" y="143" width="28" height="26" rx="5" />
-            <rect class="dpad-center" x="141" y="143" width="26" height="26" />
-          </g>
-
-          <g class="center-buttons">
-            <rect class="control" data-button="options" x="236" y="118" width="32" height="16" rx="8" />
-            <text class="control-label glyph" x="252" y="130">⋯</text>
-            <text class="control-label tiny" x="252" y="110">OPTIONS</text>
-            <rect class="control" data-button="menu" x="370" y="118" width="32" height="16" rx="8" />
-            <text class="control-label glyph" x="386" y="130">≡</text>
-            <text class="control-label tiny" x="386" y="110">MENU</text>
-            <circle class="control" data-button="assistant" cx="274" cy="154" r="10" />
-            <text class="control-label tiny" x="248" y="157">ASSIST</text>
-            <circle class="control" data-button="capture" cx="364" cy="154" r="10" />
-            <text class="control-label tiny" x="394" y="157">CAPTURE</text>
-            <circle class="control" data-button="stadia" cx="319" cy="214" r="17" />
-            <text class="control-label tiny" x="319" y="246">STADIA</text>
-          </g>
-
-          <g class="face" transform="translate(-4 7)">
-            <circle class="control face-button" data-button="y" cx="486" cy="117" r="17" />
-            <text class="control-label" x="486" y="122">Y</text>
-            <circle class="control face-button" data-button="x" cx="449" cy="154" r="17" />
-            <text class="control-label" x="449" y="159">X</text>
-            <circle class="control face-button" data-button="b" cx="523" cy="154" r="17" />
-            <text class="control-label" x="523" y="159">B</text>
-            <circle class="control face-button" data-button="a" cx="486" cy="191" r="17" />
-            <text class="control-label" x="486" y="196">A</text>
-          </g>
-
-          <g data-stick="left">
-            <circle class="stick-well" cx="226" cy="200" r="36" />
-            <circle class="control knob" data-button="l3" data-knob="left" cx="226" cy="200" r="24" />
-            <text class="control-label small" x="226" y="205">L3</text>
-          </g>
-
-          <g data-stick="right">
-            <circle class="stick-well" cx="412" cy="200" r="36" />
-            <circle class="control knob" data-button="r3" data-knob="right" cx="412" cy="200" r="24" />
-            <text class="control-label small" x="412" y="205">R3</text>
-          </g>
-        </svg>
-
-
-      </div>
-
-      <div class="virtual-toolbar">
-        <label class="switch"><input type="checkbox" id="virtual-enabled" checked> 🖱️ On-screen controller</label>
-        <span class="muted small">Click or tap to press · Shift-click to latch (hold) · drag the sticks</span>
-        <button type="button" id="virtual-release">Release all</button>
-      </div>
-
-      <div class="combo" aria-live="polite">
-        <div class="combo-row">
-          <span class="combo-title">Holding</span>
-          <span id="combo-current" class="combo-keys"><span class="muted">nothing</span></span>
+        <div class="virtual-toolbar">
+          <label class="switch"><input type="checkbox" id="virtual-enabled" checked> 🖱️ On-screen controller</label>
+          <span class="muted small">Click or tap to press · Shift-click to latch (hold) · drag the sticks</span>
+          <button type="button" id="virtual-release">Release all</button>
         </div>
-        <div class="combo-row">
-          <span class="combo-title">Last combo</span>
-          <span id="combo-last" class="combo-keys"><span class="muted">—</span></span>
-        </div>
-      </div>
 
-      <div class="axes" id="axes"></div>
+        <div class="combo" aria-live="polite">
+          <div class="combo-row">
+            <span class="combo-title">Holding</span>
+            <span id="combo-current" class="combo-keys"><span class="muted">nothing</span></span>
+          </div>
+          <div class="combo-row">
+            <span class="combo-title">Last combo</span>
+            <span id="combo-last" class="combo-keys"><span class="muted">—</span></span>
+          </div>
+        </div>
+
+        <div class="axes" id="axes"></div>
+      </div>
     </section>
 
-    <section class="card actions-card" aria-labelledby="actions-heading">
+    <section class="card actions-card" data-panel="actions" aria-labelledby="actions-heading">
       <div class="card-heading">
-        <h2 id="actions-heading">🎬 Combo actions</h2>
+        <h2 id="actions-heading"><button type="button" class="panel-toggle" aria-expanded="false" aria-controls="panel-body-actions"><span class="chevron" aria-hidden="true">▾</span>Combo actions</button></h2>
         <label class="switch"><input type="checkbox" id="actions-enabled"> Enabled</label>
       </div>
-      <div class="actions-toolbar">
-        <label class="editor-field inline">Profile <select id="actions-profile"></select></label>
-        <label class="editor-field inline">Modifier <select id="actions-modifier"></select></label>
-        <button type="button" id="actions-new-profile">New profile</button>
-        <button type="button" id="actions-delete-profile">Delete profile</button>
-        <button type="button" id="actions-add-rule" class="primary">＋ Add rule</button>
+      <div class="panel-body" id="panel-body-actions" hidden>
+        <div class="actions-toolbar">
+          <label class="editor-field inline">Profile <select id="actions-profile"></select></label>
+          <label class="editor-field inline">Modifier <select id="actions-modifier"></select></label>
+          <button type="button" id="actions-new-profile">New profile</button>
+          <button type="button" id="actions-delete-profile">Delete profile</button>
+          <button type="button" id="actions-add-rule" class="primary">＋ Add rule</button>
+        </div>
+        <div id="actions-profile-tools" class="profile-tools"></div>
+        <div id="actions-status" class="actions-status"></div>
+        <div id="actions-editor" class="rule-editor" hidden></div>
+        <div id="actions-rules" class="rule-list"></div>
       </div>
-      <div id="actions-profile-tools" class="profile-tools"></div>
-      <div id="actions-status" class="actions-status"></div>
-      <div id="actions-editor" class="rule-editor" hidden></div>
-      <div id="actions-rules" class="rule-list"></div>
     </section>
 
-    <section class="card sticks-card" aria-labelledby="sticks-heading">
+    <section class="card sticks-card" data-panel="sticks" aria-labelledby="sticks-heading">
       <div class="card-heading">
-        <h2 id="sticks-heading">Stick accuracy</h2>
+        <h2 id="sticks-heading"><button type="button" class="panel-toggle" aria-expanded="false" aria-controls="panel-body-sticks"><span class="chevron" aria-hidden="true">▾</span>Stick accuracy</button></h2>
         <button type="button" id="sticks-reset">Reset</button>
       </div>
-      <p class="muted hint">Rotate each stick slowly around its edge a few times, then let go. The orange outline is the furthest each direction reached; a perfect stick traces the circle.</p>
-      <div class="sticks">
-        <figure>
-          <figcaption>Left stick</figcaption>
-          <canvas id="stick-canvas-left" class="stick-canvas" width="220" height="220" aria-label="Left stick reach and trail"></canvas>
-          <dl id="stick-stats-left" class="details compact"></dl>
-        </figure>
-        <figure>
-          <figcaption>Right stick</figcaption>
-          <canvas id="stick-canvas-right" class="stick-canvas" width="220" height="220" aria-label="Right stick reach and trail"></canvas>
-          <dl id="stick-stats-right" class="details compact"></dl>
-        </figure>
+      <div class="panel-body" id="panel-body-sticks" hidden>
+        <p class="muted hint">Rotate each stick slowly around its edge a few times, then let go. The orange outline is the furthest each direction reached; a perfect stick traces the circle.</p>
+        <div class="sticks">
+          <figure>
+            <figcaption>Left stick</figcaption>
+            <canvas id="stick-canvas-left" class="stick-canvas" width="220" height="220" aria-label="Left stick reach and trail"></canvas>
+            <dl id="stick-stats-left" class="details compact"></dl>
+          </figure>
+          <figure>
+            <figcaption>Right stick</figcaption>
+            <canvas id="stick-canvas-right" class="stick-canvas" width="220" height="220" aria-label="Right stick reach and trail"></canvas>
+            <dl id="stick-stats-right" class="details compact"></dl>
+          </figure>
+        </div>
       </div>
     </section>
 
-    <section class="card timing-card" aria-labelledby="timing-heading">
+    <section class="card timing-card" data-panel="timing" aria-labelledby="timing-heading">
       <div class="card-heading">
-        <h2 id="timing-heading">Button timing</h2>
+        <h2 id="timing-heading"><button type="button" class="panel-toggle" aria-expanded="false" aria-controls="panel-body-timing"><span class="chevron" aria-hidden="true">▾</span>Button timing</button></h2>
         <button type="button" id="timing-reset">Reset</button>
       </div>
-      <div class="table-scroll"><table id="timing-table"></table></div>
+      <div class="panel-body" id="panel-body-timing" hidden>
+        <div class="table-scroll"><table id="timing-table"></table></div>
+      </div>
     </section>
 
-    <section class="card log-card" aria-labelledby="log-heading">
+    <section class="card log-card" data-panel="log" aria-labelledby="log-heading">
       <div class="card-heading">
-        <h2 id="log-heading">Event log</h2>
+        <h2 id="log-heading"><button type="button" class="panel-toggle" aria-expanded="true" aria-controls="panel-body-log"><span class="chevron" aria-hidden="true">▾</span>Event log</button></h2>
         <div class="log-controls">
           <label><input type="checkbox" id="log-axes"> Stick &amp; trigger movement</label>
           <label><input type="checkbox" id="log-scan"> HID scan codes</label>
           <button type="button" id="log-clear">Clear</button>
         </div>
       </div>
-      <ol id="log" class="log"></ol>
+      <div class="panel-body" id="panel-body-log">
+        <ol id="log" class="log"></ol>
+      </div>
     </section>
     </div>
 
     <div class="column">
-    <section class="card bluetooth-card" aria-labelledby="device-heading">
-      <h2 id="device-heading">Bluetooth device</h2>
-      <dl id="bluetooth-details" class="details"></dl>
+    <section class="card bluetooth-card" data-panel="bluetooth" aria-labelledby="device-heading">
+      <div class="card-heading">
+        <h2 id="device-heading"><button type="button" class="panel-toggle" aria-expanded="true" aria-controls="panel-body-bluetooth"><span class="chevron" aria-hidden="true">▾</span>Bluetooth device</button></h2>
+      </div>
+      <div class="panel-body" id="panel-body-bluetooth">
+        <dl id="bluetooth-details" class="details"></dl>
+      </div>
     </section>
 
-    <section class="card gatt-card" aria-labelledby="gatt-heading">
+    <section class="card gatt-card" data-panel="gatt" aria-labelledby="gatt-heading">
       <div class="card-heading">
-        <h2 id="gatt-heading">Device information</h2>
+        <h2 id="gatt-heading"><button type="button" class="panel-toggle" aria-expanded="true" aria-controls="panel-body-gatt"><span class="chevron" aria-hidden="true">▾</span>Device information</button></h2>
         <button type="button" id="gatt-refresh">Re-read</button>
       </div>
-      <dl id="gatt-highlights" class="details"></dl>
-      <div id="gatt-services" class="gatt-services"></div>
-    </section>
-
-    <section class="card battery-card" aria-labelledby="battery-heading">
-      <h2 id="battery-heading">Battery history</h2>
-      <p id="battery-summary" class="muted"></p>
-      <div class="chart-wrap">
-        <svg id="battery-chart" viewBox="0 0 600 170" role="img" aria-label="Battery level over time"></svg>
-        <div id="battery-tooltip" class="chart-tooltip" hidden></div>
+      <div class="panel-body" id="panel-body-gatt">
+        <dl id="gatt-highlights" class="details"></dl>
+        <div id="gatt-services" class="gatt-services"></div>
       </div>
-      <details>
-        <summary>Table view</summary>
-        <div class="table-scroll"><table id="battery-table"></table></div>
-      </details>
     </section>
 
-    <section class="card rumble-card" aria-labelledby="rumble-heading">
-      <h2 id="rumble-heading">Rumble</h2>
-      <div class="rumble-controls">
-        <label for="rumble-strong">Strong motor <output id="rumble-strong-value"></output></label>
-        <input type="range" id="rumble-strong" min="0" max="100" value="60">
-        <label for="rumble-weak">Weak motor <output id="rumble-weak-value"></output></label>
-        <input type="range" id="rumble-weak" min="0" max="100" value="30">
-        <label for="rumble-duration">Duration</label>
-        <select id="rumble-duration">
-          <option value="250">0.25 s</option>
-          <option value="500">0.5 s</option>
-          <option value="1000" selected>1 s</option>
-          <option value="2000">2 s</option>
-          <option value="5000">5 s</option>
-        </select>
-      </div>
-      <div class="button-row">
-        <button type="button" id="rumble-start" class="primary">Rumble</button>
-        <button type="button" id="rumble-pulse">Pulse ×3</button>
-        <button type="button" id="rumble-stop">Stop</button>
-      </div>
-      <p id="rumble-status" class="muted">Waiting for server…</p>
-    </section>
-
-    <section class="card input-card" aria-labelledby="input-heading">
-      <h2 id="input-heading">Linux input devices</h2>
-      <dl id="controller-details" class="details"></dl>
-      <div id="input-devices"></div>
-    </section>
-
-    <section class="card hid-card" aria-labelledby="hid-heading">
+    <section class="card battery-card" data-panel="battery" aria-labelledby="battery-heading">
       <div class="card-heading">
-        <h2 id="hid-heading">Raw HID reports</h2>
+        <h2 id="battery-heading"><button type="button" class="panel-toggle" aria-expanded="false" aria-controls="panel-body-battery"><span class="chevron" aria-hidden="true">▾</span>Battery history</button></h2>
+      </div>
+      <div class="panel-body" id="panel-body-battery" hidden>
+        <p id="battery-summary" class="muted"></p>
+        <div class="chart-wrap">
+          <svg id="battery-chart" viewBox="0 0 600 170" role="img" aria-label="Battery level over time"></svg>
+          <div id="battery-tooltip" class="chart-tooltip" hidden></div>
+        </div>
+        <details>
+          <summary>Table view</summary>
+          <div class="table-scroll"><table id="battery-table"></table></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="card rumble-card" data-panel="rumble" aria-labelledby="rumble-heading">
+      <div class="card-heading">
+        <h2 id="rumble-heading"><button type="button" class="panel-toggle" aria-expanded="false" aria-controls="panel-body-rumble"><span class="chevron" aria-hidden="true">▾</span>Rumble</button></h2>
+      </div>
+      <div class="panel-body" id="panel-body-rumble" hidden>
+        <div class="rumble-controls">
+          <label for="rumble-strong">Strong motor <output id="rumble-strong-value"></output></label>
+          <input type="range" id="rumble-strong" min="0" max="100" value="60">
+          <label for="rumble-weak">Weak motor <output id="rumble-weak-value"></output></label>
+          <input type="range" id="rumble-weak" min="0" max="100" value="30">
+          <label for="rumble-duration">Duration</label>
+          <select id="rumble-duration">
+            <option value="250">0.25 s</option>
+            <option value="500">0.5 s</option>
+            <option value="1000" selected>1 s</option>
+            <option value="2000">2 s</option>
+            <option value="5000">5 s</option>
+          </select>
+        </div>
+        <div class="button-row">
+          <button type="button" id="rumble-start" class="primary">Rumble</button>
+          <button type="button" id="rumble-pulse">Pulse ×3</button>
+          <button type="button" id="rumble-stop">Stop</button>
+        </div>
+        <p id="rumble-status" class="muted">Waiting for server…</p>
+      </div>
+    </section>
+
+    <section class="card input-card" data-panel="input" aria-labelledby="input-heading">
+      <div class="card-heading">
+        <h2 id="input-heading"><button type="button" class="panel-toggle" aria-expanded="false" aria-controls="panel-body-input"><span class="chevron" aria-hidden="true">▾</span>Linux input devices</button></h2>
+      </div>
+      <div class="panel-body" id="panel-body-input" hidden>
+        <dl id="controller-details" class="details"></dl>
+        <div id="input-devices"></div>
+      </div>
+    </section>
+
+    <section class="card hid-card" data-panel="hid" aria-labelledby="hid-heading">
+      <div class="card-heading">
+        <h2 id="hid-heading"><button type="button" class="panel-toggle" aria-expanded="false" aria-controls="panel-body-hid"><span class="chevron" aria-hidden="true">▾</span>Raw HID reports</button></h2>
         <span id="hid-rate" class="muted"></span>
       </div>
-      <p id="hid-status" class="muted"></p>
-      <pre id="hid-latest" class="hex"></pre>
-      <div id="hid-values" class="hid-values"></div>
-      <details>
-        <summary>Input report layout</summary>
-        <div class="table-scroll"><table id="hid-fields"></table></div>
-      </details>
-      <details>
-        <summary>Report descriptor</summary>
-        <pre id="hid-descriptor" class="descriptor"></pre>
-      </details>
+      <div class="panel-body" id="panel-body-hid" hidden>
+        <p id="hid-status" class="muted"></p>
+        <pre id="hid-latest" class="hex"></pre>
+        <div id="hid-values" class="hid-values"></div>
+        <details>
+          <summary>Input report layout</summary>
+          <div class="table-scroll"><table id="hid-fields"></table></div>
+        </details>
+        <details>
+          <summary>Report descriptor</summary>
+          <pre id="hid-descriptor" class="descriptor"></pre>
+        </details>
+      </div>
     </section>
     </div>
   </main>

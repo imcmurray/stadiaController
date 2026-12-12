@@ -419,3 +419,23 @@ button.danger { border-color: var(--bad); color: var(--bad); }
 #diagram.interactive [data-button]:hover { stroke: var(--accent); }
 #diagram { user-select: none; -webkit-user-select: none; }
 .control.latched { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 5 3; }
+
+.panel-body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel-toggle {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.panel-toggle:hover:not(:disabled) { border: 0; color: var(--accent); }
+.panel-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.chevron { display: inline-flex; justify-content: center; width: 1em; line-height: 1; transform-origin: 50% 50%; color: var(--text-muted); transition: transform 120ms ease; }
+.collapsed .chevron { transform: rotate(-90deg); }
+.card.collapsed { padding-block: 8px; }

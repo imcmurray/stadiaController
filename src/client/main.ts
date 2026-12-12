@@ -10,6 +10,7 @@ import { batteryHistory, renderBattery, setBatteryHistory } from './batteryView.
 import { buttonStats, renderButtonTiming, resetButtonTiming, updateButtonTiming } from './buttonTimingView.ts';
 import { create, element, formatClock } from './dom.ts';
 import { renderGatt } from './gattView.ts';
+import { initializePanels } from './panelsView.ts';
 import { initializeRumble, renderRumble } from './rumbleView.ts';
 import { renderSticks, resetSticks, updateSticks } from './sticksView.ts';
 import { initializeVirtualController, resendVirtualInputAfterReconnect } from './virtualControllerView.ts';
@@ -535,6 +536,7 @@ element<HTMLButtonElement>('#sticks-reset').addEventListener('click', resetStick
 element<HTMLButtonElement>('#timing-reset').addEventListener('click', resetButtonTiming);
 element<HTMLButtonElement>('#gatt-refresh').addEventListener('click', () => send({ type: 'refreshGatt' }));
 initializeRumble(send);
+initializePanels();
 initializeActions(send);
 initializeVirtualController(send);
 setInterval(() => {
