@@ -42,7 +42,14 @@ export const DIGITAL_TRIGGER_KEYS: ReadonlyMap<number, DigitalTrigger> = new Map
 ]);
 
 // 📛 Over Bluetooth LE, BlueZ creates the HID device before reading the PnP ID, so vendor and product are 0.
-export function isStadiaInputDevice(device: { vendor: number; product: number; name: string }): boolean {
+// 🔌 Only input devices created by a HID device (…/<bus>:<vendor>:<product>.<instance>/input/inputN) count,
+// so virtual uinput devices such as our own actions keyboard never match by name.
+const HID_BACKED_INPUT = /\/[0-9A-F]{4}:[0-9A-F]{4}:[0-9A-F]{4}\.[0-9A-F]{4}\/input\/input\d+$/i;
+
+export function isStadiaInputDevice(device: { vendor: number; product: number; name: string; sysfs: string }): boolean {
+  if (!HID_BACKED_INPUT.test(device.sysfs)) {
+    return false;
+  }
   return (device.vendor === STADIA_VENDOR_ID && device.product === STADIA_PRODUCT_ID) || device.name.startsWith('Stadia');
 }
 
@@ -63,6 +70,18 @@ export const AXIS_ROLES: ReadonlyMap<number, AxisRole> = new Map<number, AxisRol
 ]);
 
 export const TRIGGER_PRESS_THRESHOLD = 0.5;
+
+// 🎚️ Axis ranges from the Stadia's own report descriptor, used for on-screen input while no controller is connected.
+export const DEFAULT_STADIA_AXIS_RANGES: ReadonlyMap<number, { minimum: number; maximum: number }> = new Map([
+  [ABS_HAT0X, { minimum: -1, maximum: 1 }],
+  [ABS_HAT0Y, { minimum: -1, maximum: 1 }],
+  [ABS_X, { minimum: 1, maximum: 255 }],
+  [ABS_Y, { minimum: 1, maximum: 255 }],
+  [ABS_Z, { minimum: 1, maximum: 255 }],
+  [ABS_RZ, { minimum: 1, maximum: 255 }],
+  [ABS_BRAKE, { minimum: 0, maximum: 255 }],
+  [ABS_GAS, { minimum: 0, maximum: 255 }],
+]);
 
 export interface AxisRange {
   minimum: number;

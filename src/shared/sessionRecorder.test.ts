@@ -6,6 +6,7 @@ import { SessionRecorder } from './sessionRecorder.ts';
 function frame(timestampMicroseconds: number, eventCount: number): InputFrame {
   return {
     timestampMicroseconds,
+    virtual: false,
     events: Array.from({ length: eventCount }, () => ({ type: 'EV_KEY', code: 'BTN_SOUTH', value: 1, label: 'A' })),
     pressed: [], gesture: [], lastCombo: null, axes: [],
   };

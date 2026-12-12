@@ -46,6 +46,7 @@ export class ControllerState {
   #pressedInOrder: string[] = [];
   #gesture: string[] = [];
   #lastCombo: string[] | null = null;
+  #lastTimestampMicroseconds = 0;
 
   constructor(axisRanges: ReadonlyMap<number, AxisRange>) {
     this.#axisRanges = axisRanges;
@@ -60,9 +61,9 @@ export class ControllerState {
     this.#lastCombo = null;
   }
 
-  apply(event: InputEvent): InputFrame | null {
+  apply(event: InputEvent, virtual = false): InputFrame | null {
     if (event.type === EV_SYN && event.code === SYN_REPORT) {
-      return this.#flush(event);
+      return this.#flush(event, virtual);
     }
     this.#pendingEvents.push({
       type: eventTypeName(event.type),
@@ -128,7 +129,10 @@ export class ControllerState {
     });
   }
 
-  #flush(syncEvent: InputEvent): InputFrame {
+  // ⏩ Real events carry kernel timestamps and on-screen ones the server clock, so a frame may be
+  // stamped slightly earlier than the one before it; consumers rely on time only moving forward.
+  #flush(syncEvent: InputEvent, virtual: boolean): InputFrame {
+    this.#lastTimestampMicroseconds = Math.max(this.#lastTimestampMicroseconds, syncEvent.seconds * 1_000_000 + syncEvent.microseconds);
     const active = this.#activeButtons();
     this.#pressedInOrder = this.#pressedInOrder.filter((button) => active.has(button));
     for (const button of active) {
@@ -146,7 +150,8 @@ export class ControllerState {
       this.#gesture = [];
     }
     const frame: InputFrame = {
-      timestampMicroseconds: syncEvent.seconds * 1_000_000 + syncEvent.microseconds,
+      timestampMicroseconds: this.#lastTimestampMicroseconds,
+      virtual,
       events: this.#pendingEvents,
       pressed: [...this.#pressedInOrder],
       gesture: [...this.#gesture],

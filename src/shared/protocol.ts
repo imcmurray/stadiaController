@@ -1,4 +1,5 @@
 // 📡 Messages the server pushes to the browser over the /ws WebSocket.
+import type { ActionConfig } from './actionConfig.ts';
 
 export interface BluetoothService {
   uuid: string;
@@ -135,6 +136,7 @@ export interface AxisSnapshot {
 
 export interface InputFrame {
   timestampMicroseconds: number;
+  virtual: boolean;
   events: NamedInputEvent[];
   pressed: string[];
   gesture: string[];
@@ -174,6 +176,33 @@ export interface RumbleState {
   active: boolean;
 }
 
+export interface HelperStatus {
+  available: boolean;
+  error: string | null;
+}
+
+export interface ActionsState {
+  config: ActionConfig;
+  configPath: string;
+  configError: string | null;
+  helper: HelperStatus;
+}
+
+export interface ActionResultView {
+  action: string;
+  ok: boolean;
+  error: string | null;
+}
+
+export interface ActionFiringView {
+  ruleId: string;
+  ruleName: string;
+  profile: string;
+  manual: boolean;
+  timeMilliseconds: number;
+  results: ActionResultView[];
+}
+
 export type ServerMessage =
   | { type: 'bluetooth'; status: BluetoothStatus }
   | { type: 'controller'; controller: ControllerInfo | null }
@@ -181,4 +210,6 @@ export type ServerMessage =
   | { type: 'hidReport'; report: HidReportView }
   | { type: 'notice'; notice: Notice }
   | { type: 'battery'; history: BatteryPoint[] }
-  | { type: 'rumble'; state: RumbleState };
+  | { type: 'rumble'; state: RumbleState }
+  | { type: 'actions'; state: ActionsState }
+  | { type: 'actionFired'; firing: ActionFiringView };

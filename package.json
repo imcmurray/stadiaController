@@ -4,10 +4,12 @@
   "description": "Live Bluetooth Stadia controller inspector: connection status, device details, buttons, combos and raw HID reports.",
   "scripts": {
     "build": "esbuild src/client/main.ts --bundle --format=esm --target=es2022 --sourcemap --outfile=public/app.js",
-    "start": "npm run build && node src/server/main.ts",
+    "start": "npm run build && npm run build:helper && node src/server/main.ts",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run test:helper && npm run build",
+    "build:helper": "cargo build --release --quiet --manifest-path helper/Cargo.toml",
+    "test:helper": "cargo test --quiet --manifest-path helper/Cargo.toml"
   },
   "type": "module",
   "dependencies": {

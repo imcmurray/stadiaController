@@ -112,6 +112,23 @@ describe('ControllerState', () => {
     assert.deepEqual(frames[0]?.pressed, ['r2']);
   });
 
+  it('should never let frame time go backwards when real and on-screen input interleave', () => {
+    const state = createState();
+
+    const later = state.apply({ ...sync, seconds: 20 });
+    const earlier = state.apply({ ...sync, seconds: 19 });
+
+    assert.equal(later?.timestampMicroseconds, 20_000_500);
+    assert.equal(earlier?.timestampMicroseconds, 20_000_500);
+  });
+
+  it('should mark frames built from on-screen input', () => {
+    const state = createState();
+
+    assert.equal(state.apply(sync, true)?.virtual, true);
+    assert.equal(state.apply(sync)?.virtual, false);
+  });
+
   it('should name unmapped keys by their evdev code', () => {
     const state = createState();
 

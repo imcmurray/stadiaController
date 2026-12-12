@@ -1,11 +1,17 @@
 // 📨 Messages the browser sends to the server, validated at the WebSocket boundary.
 
-export const MAXIMUM_RUMBLE_MILLISECONDS = 10_000;
+import { MAXIMUM_RUMBLE_MILLISECONDS } from './limits.ts';
+import { isStadiaButton, type StadiaButton } from './stadiaLayout.ts';
+
+export { MAXIMUM_RUMBLE_MILLISECONDS };
 
 export type ClientMessage =
   | { type: 'rumble'; strong: number; weak: number; durationMilliseconds: number }
   | { type: 'stopRumble' }
-  | { type: 'refreshGatt' };
+  | { type: 'refreshGatt' }
+  | { type: 'saveActionConfig'; config: Record<string, unknown> }
+  | { type: 'runRule'; ruleId: string }
+  | { type: 'virtualInput'; buttons: StadiaButton[]; sticks: { left: { x: number; y: number }; right: { x: number; y: number } } };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -36,6 +42,50 @@ export function parseClientMessage(text: string): ClientMessage {
       return { type: 'stopRumble' };
     case 'refreshGatt':
       return { type: 'refreshGatt' };
+    case 'saveActionConfig': {
+      const config = message['config'];
+      if (!isRecord(config)) {
+        throw new Error('config must be an object');
+      }
+      return { type: 'saveActionConfig', config };
+    }
+    case 'virtualInput': {
+      const buttons = message['buttons'];
+      if (!Array.isArray(buttons)) {
+        throw new Error('buttons must be an array');
+      }
+      buttons.forEach((button: unknown, index) => {
+        if (typeof button !== 'string' || !isStadiaButton(button)) {
+          throw new Error(`buttons[${index}] ${JSON.stringify(button)} is not a Stadia button`);
+        }
+      });
+      const sticks = message['sticks'];
+      if (!isRecord(sticks)) {
+        throw new Error('sticks must be an object');
+      }
+      const position = (stick: 'left' | 'right') => {
+        const value = sticks[stick];
+        if (!isRecord(value)) {
+          throw new Error(`sticks.${stick} must be an object`);
+        }
+        const coordinate = (axis: 'x' | 'y') => {
+          const number = value[axis];
+          if (typeof number !== 'number' || !Number.isFinite(number) || number < -1 || number > 1) {
+            throw new Error(`sticks.${stick}.${axis} must be a number between -1 and 1`);
+          }
+          return number;
+        };
+        return { x: coordinate('x'), y: coordinate('y') };
+      };
+      return { type: 'virtualInput', buttons: [...new Set(buttons as StadiaButton[])], sticks: { left: position('left'), right: position('right') } };
+    }
+    case 'runRule': {
+      const ruleId = message['ruleId'];
+      if (typeof ruleId !== 'string' || ruleId === '') {
+        throw new Error('ruleId must be a non-empty string');
+      }
+      return { type: 'runRule', ruleId };
+    }
     default:
       throw new Error(`Unknown client message type ${JSON.stringify(message['type'])}`);
   }

@@ -5,12 +5,14 @@ import type {
 } from '../shared/protocol.ts';
 import { SessionRecorder } from '../shared/sessionRecorder.ts';
 import { buttonLabel, STADIA_BUTTONS } from '../shared/stadiaLayout.ts';
+import { actionsHandleFrame, initializeActions, recordFiring, renderActions } from './actionsView.ts';
 import { batteryHistory, renderBattery, setBatteryHistory } from './batteryView.ts';
 import { buttonStats, renderButtonTiming, resetButtonTiming, updateButtonTiming } from './buttonTimingView.ts';
 import { create, element, formatClock } from './dom.ts';
 import { renderGatt } from './gattView.ts';
 import { initializeRumble, renderRumble } from './rumbleView.ts';
 import { renderSticks, resetSticks, updateSticks } from './sticksView.ts';
+import { initializeVirtualController, resendVirtualInputAfterReconnect } from './virtualControllerView.ts';
 
 const LOG_LIMIT = 300;
 const NOTICE_LIMIT = 4;
@@ -284,7 +286,7 @@ function renderHidInfo(): void {
 // 🎮 Live input -----------------------------------------------------------------
 
 function emptyFrame(): InputFrame {
-  return { timestampMicroseconds: 0, events: [], pressed: [], gesture: [], lastCombo: null, axes: [] };
+  return { timestampMicroseconds: 0, virtual: false, events: [], pressed: [], gesture: [], lastCombo: null, axes: [] };
 }
 
 function comboKeys(buttons: readonly string[] | null, placeholder: string): Node[] {
@@ -358,7 +360,7 @@ function showEmptyLog(): void {
 function logFrame(frame: InputFrame): void {
   const milliseconds = frame.timestampMicroseconds / 1000;
   for (const event of frame.events) {
-    const name = event.label === null ? event.code : `${event.label} (${event.code})`;
+    const name = `${event.label === null ? event.code : `${event.label} (${event.code})`}${frame.virtual ? ' 🖱️' : ''}`;
     if (event.type === 'EV_KEY' && event.value !== 2) {
       appendLog(milliseconds, `${event.value === 1 ? '▼' : '▲'} ${name} ${event.value === 1 ? 'pressed' : 'released'}`, event.value === 1 ? 'press' : undefined);
     } else if (event.type === 'EV_ABS' && (event.code.startsWith('ABS_HAT') || ui.logAxes.checked)) {
@@ -454,6 +456,7 @@ function handleMessage(message: ServerMessage): void {
       recorder.addFrame(message.frame);
       updateSticks(message.frame);
       updateButtonTiming(message.frame);
+      actionsHandleFrame(message.frame);
       pendingFrame = message.frame;
       scheduleRender();
       return;
@@ -472,15 +475,30 @@ function handleMessage(message: ServerMessage): void {
     case 'rumble':
       renderRumble(message.state);
       return;
+    case 'actions':
+      renderActions(message.state);
+      return;
+    case 'actionFired': {
+      const failures = message.firing.results.filter((result) => !result.ok);
+      appendLog(
+        message.firing.timeMilliseconds,
+        `🎬 ${message.firing.manual ? 'Tested' : 'Action'}: ${message.firing.ruleName}${failures.length === 0 ? ' ✓' : ` ✗ ${failures.map((failure) => `${failure.action}: ${failure.error}`).join('; ')}`}`,
+        failures.length === 0 ? 'action-entry' : 'action-failed',
+      );
+      recordFiring(message.firing);
+      return;
+    }
   }
 }
 
 function connect(attempt: number): void {
-  const current = new WebSocket(`ws://${location.host}/ws`);
+  const token = element<HTMLMetaElement>('meta[name="stadia-token"]').content;
+  const current = new WebSocket(`ws://${location.host}/ws?token=${encodeURIComponent(token)}`);
   socket = current;
   current.addEventListener('open', () => {
     serverConnected = true;
     attempt = 0;
+    resendVirtualInputAfterReconnect();
     renderChips();
   });
   current.addEventListener('message', (event) => {
@@ -517,6 +535,8 @@ element<HTMLButtonElement>('#sticks-reset').addEventListener('click', resetStick
 element<HTMLButtonElement>('#timing-reset').addEventListener('click', resetButtonTiming);
 element<HTMLButtonElement>('#gatt-refresh').addEventListener('click', () => send({ type: 'refreshGatt' }));
 initializeRumble(send);
+initializeActions(send);
+initializeVirtualController(send);
 setInterval(() => {
   renderSticks();
   renderButtonTiming();

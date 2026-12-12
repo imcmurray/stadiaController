@@ -3,3 +3,5 @@
 KERNEL=="hidraw*", KERNELS=="*:18D1:9400.*", TAG+="uaccess"
 # Bluetooth LE: BlueZ registers the hid device as 0005:0000:0000.N, so match its HID_NAME (e.g. StadiaABCD-1234).
 KERNEL=="hidraw*", IMPORT{parent}="HID_NAME", ENV{HID_NAME}=="Stadia*", TAG+="uaccess"
+# ⌨️ Let the logged-in user create the virtual keyboard used by combo actions (same approach Steam Input uses).
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"

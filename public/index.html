@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="stadia-token" content="">
   <title>Stadia Controller Inspector</title>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
@@ -31,6 +32,16 @@
       </div>
 
       <div class="diagram-wrap">
+        <div id="empty-state" class="empty-state">
+          <h3>Waiting for a Stadia controller</h3>
+          <ol>
+            <li>Hold <kbd>Stadia</kbd> + <kbd>Y</kbd> until the light flashes orange.</li>
+            <li>Run <code>bluetoothctl</code>, then <code>scan on</code>.</li>
+            <li>When <code>Stadia…</code> appears: <code>pair &lt;MAC&gt;</code>, <code>trust &lt;MAC&gt;</code>, <code>connect &lt;MAC&gt;</code>.</li>
+          </ol>
+          <p class="muted">This page updates on its own once the controller connects. Meanwhile, the on-screen controller below works without one.</p>
+        </div>
+
         <svg id="diagram" viewBox="0 0 640 400" role="img" aria-label="Stadia controller with pressed buttons highlighted">
           <g class="shoulders">
             <rect class="control trigger" data-button="l2" x="132" y="18" width="120" height="40" rx="14" />
@@ -95,15 +106,13 @@
           </g>
         </svg>
 
-        <div id="empty-state" class="empty-state">
-          <h3>Waiting for a Stadia controller</h3>
-          <ol>
-            <li>Hold <kbd>Stadia</kbd> + <kbd>Y</kbd> until the light flashes orange.</li>
-            <li>Run <code>bluetoothctl</code>, then <code>scan on</code>.</li>
-            <li>When <code>Stadia…</code> appears: <code>pair &lt;MAC&gt;</code>, <code>trust &lt;MAC&gt;</code>, <code>connect &lt;MAC&gt;</code>.</li>
-          </ol>
-          <p class="muted">This page updates on its own once the controller connects.</p>
-        </div>
+
+      </div>
+
+      <div class="virtual-toolbar">
+        <label class="switch"><input type="checkbox" id="virtual-enabled" checked> 🖱️ On-screen controller</label>
+        <span class="muted small">Click or tap to press · Shift-click to latch (hold) · drag the sticks</span>
+        <button type="button" id="virtual-release">Release all</button>
       </div>
 
       <div class="combo" aria-live="polite">
@@ -118,6 +127,24 @@
       </div>
 
       <div class="axes" id="axes"></div>
+    </section>
+
+    <section class="card actions-card" aria-labelledby="actions-heading">
+      <div class="card-heading">
+        <h2 id="actions-heading">🎬 Combo actions</h2>
+        <label class="switch"><input type="checkbox" id="actions-enabled"> Enabled</label>
+      </div>
+      <div class="actions-toolbar">
+        <label class="editor-field inline">Profile <select id="actions-profile"></select></label>
+        <label class="editor-field inline">Modifier <select id="actions-modifier"></select></label>
+        <button type="button" id="actions-new-profile">New profile</button>
+        <button type="button" id="actions-delete-profile">Delete profile</button>
+        <button type="button" id="actions-add-rule" class="primary">＋ Add rule</button>
+      </div>
+      <div id="actions-profile-tools" class="profile-tools"></div>
+      <div id="actions-status" class="actions-status"></div>
+      <div id="actions-editor" class="rule-editor" hidden></div>
+      <div id="actions-rules" class="rule-list"></div>
     </section>
 
     <section class="card sticks-card" aria-labelledby="sticks-heading">

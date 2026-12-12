@@ -9,7 +9,8 @@ import { RumbleController, rumbleLayout, type RumbleLayout } from './rumble.ts';
 import { decodeInputReport, parseReportDescriptor, usageName, type ParsedDescriptor } from './hidDescriptor.ts';
 import { INPUT_EVENT_BYTE_LENGTH, InputEventDecoder } from './inputEvent.ts';
 import { decodeCapabilityBitmap, eventNodeNames, parseProcInputDevices, type ProcInputDevice } from './procInputDevices.ts';
-import { absoluteAxisRangesFromDescriptor, isStadiaInputDevice } from './stadiaMapping.ts';
+import { absoluteAxisRangesFromDescriptor, DEFAULT_STADIA_AXIS_RANGES, isStadiaInputDevice, type AxisRange } from './stadiaMapping.ts';
+import { EMPTY_VIRTUAL_INPUT, virtualInputEvents, type VirtualInputState } from './virtualInput.ts';
 import { busName, findHidrawForHidDirectory, hidDeviceDirectoryForInput } from './sysfs.ts';
 
 export const UDEV_FIX_COMMAND =
@@ -87,6 +88,9 @@ export class ControllerMonitor {
   #scanning = false;
   #lastScanError: string | null = null;
   #rumbleState: RumbleState = NO_CONTROLLER_RUMBLE;
+  #axisRanges: ReadonlyMap<number, AxisRange> = DEFAULT_STADIA_AXIS_RANGES;
+  #state = new ControllerState(DEFAULT_STADIA_AXIS_RANGES);
+  #virtual: VirtualInputState = EMPTY_VIRTUAL_INPUT;
 
   constructor(listener: ControllerMonitorListener) {
     this.#listener = listener;
@@ -94,6 +98,30 @@ export class ControllerMonitor {
 
   get controller(): ControllerInfo | null {
     return this.#current?.info ?? null;
+  }
+
+  #emit(frame: InputFrame | null): void {
+    if (frame !== null) {
+      this.#listener.frame(frame);
+    }
+  }
+
+  // 🖱️ On-screen input runs through the same ControllerState as the real controller.
+  applyVirtual(next: VirtualInputState): void {
+    const events = virtualInputEvents(this.#virtual, next, this.#axisRanges, Date.now() * 1000);
+    this.#virtual = next;
+    for (const event of events) {
+      this.#emit(this.#state.apply(event, true));
+    }
+  }
+
+  // 🔁 A new controller (or none) means new axis ranges; on-screen buttons still held carry over.
+  #replaceState(ranges: ReadonlyMap<number, AxisRange>): void {
+    this.#axisRanges = ranges;
+    this.#state = new ControllerState(ranges);
+    for (const event of virtualInputEvents(EMPTY_VIRTUAL_INPUT, this.#virtual, ranges, Date.now() * 1000)) {
+      this.#emit(this.#state.apply(event, true));
+    }
   }
 
   get rumbleState(): RumbleState {
@@ -170,6 +198,7 @@ export class ControllerMonitor {
     await this.#close();
     if (chosen === undefined || key === null) {
       this.#listener.controller(null);
+      this.#replaceState(DEFAULT_STADIA_AXIS_RANGES);
       this.#setRumbleState(NO_CONTROLLER_RUMBLE);
       this.#listener.notice({ level: 'info', message: 'Stadia controller disconnected' });
       return;
@@ -225,9 +254,9 @@ export class ControllerMonitor {
     const current: OpenController = { key, info, readers: [], rumble: null, rumbleWriter: null };
     this.#current = current;
 
-    const state = new ControllerState(parsed === null ? new Map() : absoluteAxisRangesFromDescriptor(parsed));
+    this.#replaceState(parsed === null ? DEFAULT_STADIA_AXIS_RANGES : absoluteAxisRangesFromDescriptor(parsed));
     for (const inputDevice of info.inputDevices) {
-      await this.#openEventNode(current, inputDevice, state);
+      await this.#openEventNode(current, inputDevice);
     }
     if (hidraw !== null && parsed !== null) {
       await this.#openHidraw(current, parsed);
@@ -247,7 +276,7 @@ export class ControllerMonitor {
     }
   }
 
-  async #openEventNode(current: OpenController, inputDevice: InputDeviceInfo, state: ControllerState): Promise<void> {
+  async #openEventNode(current: OpenController, inputDevice: InputDeviceInfo): Promise<void> {
     const decoder = new InputEventDecoder();
     try {
       current.readers.push(await DeviceReader.open(inputDevice.eventNode, {
@@ -255,10 +284,7 @@ export class ControllerMonitor {
         pollMilliseconds: POLL_MILLISECONDS,
         onData: (chunk) => {
           for (const event of decoder.push(chunk)) {
-            const frame = state.apply(event);
-            if (frame !== null) {
-              this.#listener.frame(frame);
-            }
+            this.#emit(this.#state.apply(event));
           }
         },
         onEnd: (error) => this.#reportEnd(current, inputDevice.eventNode, error),
